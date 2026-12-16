@@ -160,10 +160,10 @@ async function pollTask(
 
 export default {
   id: "apimodels",
-  label: "APIMODELS (Kling 4.0 / Nano Banana 3 / Wan 4.0)",
-  version: "2.0.0",
+  label: "APIMODELS (Kling 4.5 / Kling 4.0 / Nano Banana 3 / Wan 4.0)",
+  version: "3.0.0",
   readme:
-    "APIMODELS (https://apimodels.app) 一站式短剧/漫剧多模态供应商：单一按量美元余额（$10 起充、无 31 天积分清零、失败任务计 $0.00）直连 Kling 4.0（3-30秒有声+参考角色/视频）、Kling 4.0 Flash（$0.094/秒）、Kling 3.0 动作控制、Kling 对口型、Kling 5分钟数字人、Nano Banana 3（1K $0.02 / 2K $0.03 / 4K $0.06 / 8K $0.10）与阿里 HappyWan 45秒长镜头。密钥获取：https://apimodels.app/console/api-keys",
+    "APIMODELS (https://apimodels.app) 一站式 AI 漫剧/动态漫/短剧多模态供应商：单一按量美元余额（$10 起充、新号赠 $0.20 体验金、无 31 天积分清零、失败任务计 $0.00）直连 Kling 4.5（3-45秒 2D动漫作画与长镜头 · $0.065/秒 480p样片试镜 · 14天内输入 [upgrade:taskId] 原帧升格 1080p 省 64%）、Kling 4.0、Kling 4.0 Flash、Kling 3.0 动作控制、Kling 对口型、Kling 5分钟数字人、Nano Banana 3（1K $0.02起）与阿里 HappyWan 45秒长镜头。密钥获取：https://apimodels.app/console/api-keys",
   rules: [
     {
       type: "input",
@@ -190,6 +190,16 @@ export default {
       mode: ["text", "singleImage", "multiReference"],
       imageSizes: ["2K", "4K", "8K"],
       imageRatios: ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "21:9"],
+    },
+    {
+      id: "kling-4.5",
+      label: "Kling 4.5 (3-45s 2D动漫作画/长镜头 · $0.065/s 480p样片 · $0.25/s 1080p)",
+      type: "video",
+      audio: true,
+      mode: ["text", "singleImage", "endFrameOptional"],
+      durationResolutionMap: [
+        { duration: [3, 5, 8, 10, 15, 20, 30, 45], resolution: ["480p", "1080p"] },
+      ],
     },
     {
       id: "kling-4.0",
@@ -264,6 +274,13 @@ export default {
     if (request.type === "video") {
       const sec = request.duration ?? 5;
       const res = (request.resolution || "720p").toLowerCase();
+      if (request.model === "kling-4.5" || request.model === "kling-4.5-preview") {
+        const rate = res === "480p" ? 0.065 : 0.25;
+        return {
+          price: `$${(sec * rate).toFixed(3)}`,
+          tips: res === "480p" ? "480p样片试镜，输入 [upgrade:任务ID] 原帧升1080p" : "1080p含44.1kHz原生立体声，失败 $0",
+        };
+      }
       if (request.model === "kling-4.0") {
         const rate = res === "1080p" ? 0.235 : 0.157;
         return { price: `$${(sec * rate).toFixed(3)}`, tips: "含同轨原生声音，失败 $0" };
@@ -370,6 +387,34 @@ export default {
       payload.mode = (request.resolution || "720p").toLowerCase() === "1080p" ? "1080p" : "720p";
       payload.character_orientation = "video";
       if (request.prompt?.trim()) payload.prompt = request.prompt.trim();
+    } else if (model === "kling-4.5" || model === "kling-4.5-preview") {
+      const rawPrompt = (request.prompt || "").trim();
+      const upgradeMatch = rawPrompt.match(/^\[?upgrade\s*:\s*([A-Za-z0-9_-]+)\]?$/i);
+      const explicitDraftId =
+        typeof request.other?.draft_task_id === "string"
+          ? request.other.draft_task_id.trim()
+          : upgradeMatch?.[1] || "";
+
+      if (explicitDraftId) {
+        payload.draft_task_id = explicitDraftId;
+      } else {
+        const firstInput = request.firstFrame ?? request.images?.[0];
+        if (!rawPrompt && !firstInput && !request.lastFrame) {
+          throw new Error("Kling 4.5 需要填写提示词、传入首尾帧图片，或输入 [upgrade:草稿taskId] 升格 1080p");
+        }
+        if (rawPrompt) payload.prompt = rawPrompt;
+        if (request.duration) payload.duration = request.duration;
+        payload.resolution = (request.resolution || "480p").toLowerCase() === "1080p" ? "1080p" : "480p";
+        if (firstInput) {
+          payload.first_frame_url = await ensurePublicUrl(this, apiKey, firstInput);
+        }
+        if (request.lastFrame) {
+          payload.last_frame_url = await ensurePublicUrl(this, apiKey, request.lastFrame);
+        }
+        if (!firstInput && !request.lastFrame && request.ratio) {
+          payload.aspect_ratio = request.ratio;
+        }
+      }
     } else {
       if (!request.prompt?.trim()) throw new Error("视频提示词不能为空");
       payload.prompt = request.prompt.trim();
