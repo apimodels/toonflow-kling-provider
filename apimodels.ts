@@ -163,7 +163,7 @@ export default {
   label: "APIMODELS (Kling 4.5 / Kling 4.0 / Nano Banana 3 / Wan 4.0)",
   version: "3.0.0",
   readme:
-    "APIMODELS (https://apimodels.app) 一站式 AI 漫剧/动态漫/短剧多模态供应商：单一按量美元余额（$10 起充、新号赠 $0.20 体验金、无 31 天积分清零、失败任务计 $0.00）直连 Kling 4.5（3-45秒 2D动漫作画与长镜头 · $0.065/秒 480p样片试镜 · 14天内输入 [upgrade:taskId] 原帧升格 1080p 省 64%）、Kling 4.0、Kling 4.0 Flash、Kling 3.0 动作控制、Kling 对口型、Kling 5分钟数字人、Nano Banana 3（1K $0.02起）与阿里 HappyWan 45秒长镜头。密钥获取：https://apimodels.app/console/api-keys",
+    "APIMODELS (https://apimodels.app) 一站式 AI 漫剧/动态漫/短剧多模态供应商：单一按量美元余额（$10 起充、新号赠 $0.20 体验金、无 31 天积分清零、失败任务计 $0.00）直连 Kling 4.5（3-45秒 2D动漫作画与长镜头 · $0.04165/秒 480p样片试镜 · 14天内输入 [upgrade:taskId] 原帧升格 1080p 省 64%）、Kling 4.0、Kling 4.0 Flash、Kling 3.0 动作控制、Kling 对口型、Kling 5分钟数字人、Nano Banana 3（1K $0.02起）与阿里 HappyWan 45秒长镜头。密钥获取：https://apimodels.app/console/api-keys",
   rules: [
     {
       type: "input",
@@ -193,7 +193,7 @@ export default {
     },
     {
       id: "kling-4.5",
-      label: "Kling 4.5 (3-45s 2D动漫作画/长镜头 · $0.065/s 480p样片 · $0.25/s 1080p)",
+      label: "Kling 4.5 (3-45s 2D动漫作画/长镜头 · $0.04165/s 480p样片 · $0.16745/s 1080p)",
       type: "video",
       audio: true,
       mode: ["text", "singleImage", "endFrameOptional"],
